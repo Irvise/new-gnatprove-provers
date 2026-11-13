@@ -164,6 +164,37 @@ For this repository:
 - sequential execution (no `-j`) for comparable timings; use `-j` only for
   interactive iteration.
 
+## 9. Memory management and SPARKlib
+
+SPARK supports access types, allocators and explicit deallocation, but under an
+ownership policy:
+
+- An access value has exactly one owner.  Assignment moves ownership; the
+  source becomes inaccessible.  Borrowing is temporary and cannot be stored in
+  a data structure.
+- Pointer structures must be trees/lists: no cycles and no sharing.  For
+  sharing or cycles, use array indices or `SPARK.Pointers` from SPARKlib.
+- `Ada.Unchecked_Deallocation` is supported.  GNATprove checks pointer
+  dereferences and reports "absence of resource or memory leak" (and
+  "resource or memory leak might occur") for scope exits, assignments over
+  owned values, and deallocations.
+- Avoid `'Old` applied through an access dereference in contracts
+  (`Y.all'Old`); SPARK rejects this as introducing aliasing.  Instead take a
+  value snapshot before the operation or return values through ordinary
+  parameters.
+- The `ug__access*` examples in the GNATprove installation are a compact
+  reference for legal moves, deallocation and leak diagnostics.
+
+SPARKlib is shipped as sources plus project templates, not as a ready-built
+library.  To analyze a client:
+
+- build a local `sparklib.gpr` (or copy `sparklib.gpr.templ`) with a local
+  `Object_Dir`/`Library_Dir`;
+- for GNATprove, mark the library `Externally_Built` so only the client is
+  analyzed;
+- make the sources available through `SPARKLIB_ROOT` (this repository's
+  `13_sparklib_vectors` does exactly that).
+
 ## 10. Sources
 
 - SPARK User's Guide 28.0w, "How to Run GNATprove", "How to Speed Up a Run of

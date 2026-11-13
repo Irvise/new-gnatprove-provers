@@ -193,6 +193,16 @@ def get_gnatprove_version() -> str:
         return "unknown"
 
 
+def find_sparklib_root() -> Path | None:
+    """Locate include/spark inside the GNATprove installation."""
+    exe = shutil.which("gnatprove")
+    if not exe:
+        return None
+    prefix = Path(exe).resolve().parent.parent
+    candidate = prefix / "include" / "spark"
+    return candidate if candidate.is_dir() else None
+
+
 # ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
@@ -274,6 +284,30 @@ def main() -> int:
         confs[s["id"]] = conf
 
     gnatprove_version = get_gnatprove_version()
+    sparklib_root = find_sparklib_root()
+    run_env = os.environ.copy()
+    if sparklib_root is not None:
+        run_env.setdefault("SPARKLIB_ROOT", str(sparklib_root))
+
+    # Optional per-benchmark setup (e.g. building a local SPARKlib archive).
+    for bench in benchmarks:
+        setup = bench.parent / "setup.sh"
+        if setup.is_file():
+            print(f"setup: {bench.parent.name} ... ", end="", flush=True)
+            try:
+                proc = subprocess.run(
+                    ["bash", str(setup)], cwd=bench.parent, env=run_env,
+                    capture_output=True, text=True,
+                )
+            except Exception as exc:  # noqa: BLE001
+                print(f"failed ({exc})")
+                return 2
+            if proc.returncode != 0:
+                print("failed")
+                print(proc.stdout + proc.stderr, file=sys.stderr)
+                return 2
+            print("ok")
+
     runs_path = RESULTS / "runs.jsonl"
     total_runs = len(benchmarks) * len(solvers) * args.repeats
     n = 0
@@ -321,7 +355,7 @@ def main() -> int:
                 try:
                     proc = subprocess.run(
                         cmd, cwd=bench_dir, capture_output=True, text=True,
-                        timeout=None,
+                        env=run_env, timeout=None,
                     )
                     stdout, stderr = proc.stdout, proc.stderr
                     rc = proc.returncode

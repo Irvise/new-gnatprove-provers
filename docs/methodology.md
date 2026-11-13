@@ -64,6 +64,15 @@ dominated by missing invariants.
 | `08_data_structures` | records + arrays + `'Old` | bounded stack |
 | `09_fp_arithmetic` | scalar FP arithmetic, division, constant folding | no loops; exact postconditions |
 | `10_fp_quantified` | quantified Float arrays, element-wise ops | targets Z3 Float32-array fixes and CVC5 MPFR folding |
+| `11_memory_management` | access types, ownership moves, allocators, deallocation | resource/memory-leak checks |
+| `12_control_flow` | nested loops, exits, early returns, case/elsif | statement-level control flow |
+| `13_sparklib_vectors` | SPARKlib formal vectors client | local SPARKlib build in `setup.sh` |
+
+`13_sparklib_vectors` is special: the runner detects
+`<gnatprove-prefix>/include/spark`, exports `SPARKLIB_ROOT`, and runs the
+benchmark's `setup.sh` once to build a local static archive from the installed
+SPARKlib sources.  GNATprove then sees SPARKlib as externally built, so only
+the client code is analyzed.  No installed file is modified.
 
 `benchmarks_optional/bitvector_hard` is a deliberately difficult VC (modular
 add without wrap) that can consume the full timeout on some versions.

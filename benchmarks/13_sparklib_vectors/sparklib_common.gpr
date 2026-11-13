@@ -1,0 +1,24 @@
+abstract project SPARKlib_Common is
+
+   --  Local, minimal replacement for the installed sparklib_common.gpr.
+   --  SPARKLIB_ROOT is set by scripts/run_benchmarks.py (or by setup.sh)
+   --  to the include/spark directory of the GNATprove installation.
+
+   for Source_Files use ();
+
+   Root := external ("SPARKLIB_ROOT");
+
+   Common_Default_Switches :=
+     ("-gnat2022", "-gnatygo-u",
+      "-ffunction-sections", "-fdata-sections",
+      "-gnatwI");
+
+   package Compiler is
+      for Default_Switches ("Ada") use Common_Default_Switches;
+   end Compiler;
+
+   package Prove is
+      for Proof_Dir use "proof";
+   end Prove;
+
+end SPARKlib_Common;

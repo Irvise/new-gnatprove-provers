@@ -6,6 +6,9 @@ solvers/cvc5-*/
 # GNATprove intermediate files
 benchmarks/*/obj/
 benchmarks_optional/*/obj/
+benchmarks/13_sparklib_vectors/sparklib_obj/
+benchmarks/13_sparklib_vectors/sparklib_lib/
+benchmarks/13_sparklib_vectors/proof/
 *.smt2
 *.why
 

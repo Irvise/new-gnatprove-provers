@@ -180,7 +180,8 @@ matter are therefore:
    that Z3 proves.
 
 The honest conclusion from this suite is: **Z3 5.4.1 has a clear win on our
-non-linear arithmetic case, a win on quantified Float arrays, parity elsewhere,
-and one FP regression in the optional hard case; CVC5 1.4.2 is essentially at
-parity on these SPARK VCs.**  Larger, real-world SPARK projects may exercise
-different paths.
+non-linear arithmetic and control-flow cases, a win on quantified Float
+arrays, parity on memory management and SPARKlib clients, and one FP
+regression in the optional hard case; CVC5 1.4.2 is essentially at parity on
+these SPARK VCs.**  Larger, real-world SPARK projects may exercise different
+paths.

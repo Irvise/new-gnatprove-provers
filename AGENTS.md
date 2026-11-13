@@ -48,12 +48,16 @@ automatically.
 
 ## Known observations from the current runs
 
-- Z3 5.4.1 is notably faster on `02_nonlinear_arith` (about 1.9x) and on
-  `10_fp_quantified` (about 1.25-1.30x).
+- Z3 5.4.1 is notably faster on `02_nonlinear_arith` (about 1.9x),
+  `12_control_flow` (about 2.2x) and `10_fp_quantified` (about 1.3x).
 - The optional `benchmarks_optional/fp_horner` case regresses with Z3 5.4.1:
   it reaches a 20k-step limit on a Horner overflow VC where 4.15.4 succeeds.
   It is deliberately outside the fast default suite.
+- Memory management (`11_memory_management`) and SPARKlib
+  (`13_sparklib_vectors`) are at parity.
 - CVC5 1.4.2 is at parity; CVC5 (both versions) still fails three quantified
   binary-search VCs that Z3 proves.
+- `13_sparklib_vectors` needs `<prefix>/include/spark` and `gprbuild`; the
+  runner sets `SPARKLIB_ROOT` and runs its `setup.sh` once.
 - Aggregate wall-time changes are small because gnatprove/Why3 overhead and
   the small suite dominate.  Report per-benchmark results, not just aggregates.

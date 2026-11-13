@@ -1,0 +1,31 @@
+with "sparklib_common";
+
+--  Local build of the SPARK library from the GNATprove installation.
+--  setup.sh builds the static library; GNATprove then treats it as
+--  externally built so only the client code is analyzed.
+
+project SPARKlib is
+
+   for Library_Name use "sparklib";
+   for Object_Dir use "sparklib_obj";
+   for Library_Dir use "sparklib_lib";
+   for Library_Kind use "static";
+
+   for Source_Dirs use
+     (SPARKlib_Common.Root, SPARKlib_Common.Root & "/full");
+
+   GPR_Tool := external ("GPR_TOOL", "");
+   case GPR_Tool is
+      when "gnatprove" =>
+         for Externally_Built use "True";
+      when others =>
+         for Externally_Built use "False";
+   end case;
+
+   package Compiler is
+      for Default_Switches ("Ada") use SPARKlib_Common.Common_Default_Switches;
+   end Compiler;
+
+   package Prove renames SPARKlib_Common.Prove;
+
+end SPARKlib;
