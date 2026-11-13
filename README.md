@@ -77,11 +77,12 @@ Deep run (level 4, 30 s / 100k steps):
 ./scripts/summarize.py
 ```
 
-Run a subset:
+Run a subset, including the optional hard cases:
 
 ```sh
 ./scripts/run_all.sh fast --benchmarks 02_nonlinear_arith,09_fp_arithmetic
 ./scripts/run_all.sh fast --solvers z3-4.15.4,z3-5.4.1
+./scripts/run_all.sh fast --optional --benchmarks fp_horner,bitvector_hard
 ./scripts/run_benchmarks.py --list
 ```
 
@@ -119,6 +120,7 @@ benchmarks/              fast default suite (13 SPARK projects)
   12_control_flow/       nested loops, exits, early returns, case/elsif
   13_sparklib_vectors/   SPARKlib formal vectors client + local library build
 benchmarks_optional/     deliberately hard cases, not run by default
+  README.md              how to run them with --optional
   bitvector_hard/        modular add without wrap
   fp_horner/             Horner overflow VC that regresses with Z3 5.4.1
 docs/
@@ -132,7 +134,11 @@ scripts/
   run_benchmarks.py      matrix runner (Python: parses gnatprove output/JSON)
   summarize.py           CSV + Markdown report
   run_all.sh             bash wrapper for fast/deep/quick
-results/                 published reports and raw logs
+results/
+  final-level*.md        published reports
+  final-level*.csv       published machine-readable data
+  README.md              what is published and how to regenerate it
+LICENSE                  MIT license for this repository
 ```
 
 Python is used only where structured parsing/reporting pays off; the normal
@@ -211,3 +217,11 @@ Exercises statement-level control flow with contracts:
 
 See `docs/gnatprove-guide.md` for the GNATprove options, proof-level presets,
 loop-invariant rules and failure-investigation workflow used here.
+
+## License
+
+The benchmark sources, scripts and documentation in this repository are
+released under the MIT license; see `LICENSE`.  GNATprove, SPARKlib, Z3 and
+CVC5 are not redistributed here and retain their own licenses.  Solver
+binaries are downloaded from their official upstream releases by
+`solvers/fetch_solvers.sh`.

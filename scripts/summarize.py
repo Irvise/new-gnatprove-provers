@@ -66,6 +66,13 @@ def metric(rec: dict) -> dict:
     }
 
 
+def clean_version(text: str) -> str:
+    """Drop absolute installation paths from recorded version strings."""
+    parts = [p.strip() for p in (text or "").split(" /")]
+    keep = [p for p in parts if not p.startswith(("home/", "usr/", "opt/", "tmp/"))]
+    return " | ".join(keep)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--run-id")
@@ -73,6 +80,7 @@ def main() -> int:
     ap.add_argument("--list-runs", action="store_true")
     ap.add_argument("--csv", help="output CSV path (default results/<run>-summary.csv)")
     ap.add_argument("--md", help="output Markdown path (default results/<run>-report.md)")
+    ap.add_argument("--label", help="human-readable title for the report")
     args = ap.parse_args()
 
     records = load_records()
@@ -180,7 +188,8 @@ def main() -> int:
             )
 
     lines = []
-    lines.append(f"# Benchmark report: `{run_name}`\n")
+    title = args.label or run_name
+    lines.append(f"# Benchmark report: {title}\n")
     lines.append(
         "Times are end-to-end `gnatprove` wall-clock seconds with one solver "
         "selected. `proved` counts solver-proved checks; flow/trivial checks "
@@ -192,7 +201,7 @@ def main() -> int:
         lines.append(
             f"Configuration: level={sample['level']}, timeout={sample['timeout']}s, "
             f"step limit={sample['steps']}, counterexamples={sample.get('counterexamples', 'off')}, "
-            f"gnatprove `{sample.get('gnatprove_version', 'unknown')}`.\n"
+            f"gnatprove `{clean_version(sample.get('gnatprove_version', 'unknown'))}`.\n"
         )
 
     lines.append("## Old vs new\n")

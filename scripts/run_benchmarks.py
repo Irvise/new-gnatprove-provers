@@ -161,8 +161,12 @@ def load_solvers() -> list[dict]:
     return solvers
 
 
-def discover_benchmarks() -> list[Path]:
-    return sorted(p for p in BENCH_ROOT.glob("*/bench.gpr") if p.is_file())
+def discover_benchmarks(include_optional: bool = False) -> list[Path]:
+    found = sorted(p for p in BENCH_ROOT.glob("*/bench.gpr") if p.is_file())
+    if include_optional:
+        opt_root = ROOT / "benchmarks_optional"
+        found += sorted(p for p in opt_root.glob("*/bench.gpr") if p.is_file())
+    return found
 
 
 def write_why3_conf(solver: dict, dest: Path) -> None:
@@ -188,7 +192,11 @@ def get_gnatprove_version() -> str:
             ["gnatprove", "--version"],
             capture_output=True, text=True, timeout=30,
         )
-        return " ".join(out.stdout.split()) or "unknown"
+        # Keep the human-readable version lines; drop solver inventory lines
+        # that start with absolute installation paths.
+        lines = [line.strip() for line in out.stdout.splitlines() if line.strip()]
+        keep = [line for line in lines if not line.startswith("/")]
+        return " | ".join(keep) or "unknown"
     except Exception:
         return "unknown"
 
@@ -230,9 +238,11 @@ def main() -> int:
     ap.add_argument("--tag", default="")
     ap.add_argument("--list", action="store_true",
                     help="list available benchmarks and solvers")
+    ap.add_argument("--optional", action="store_true",
+                    help="also include benchmarks_optional/* in --list and the matrix")
     args = ap.parse_args()
 
-    benchmarks = discover_benchmarks()
+    benchmarks = discover_benchmarks(include_optional=args.optional)
     solvers = load_solvers()
 
     if args.list:
