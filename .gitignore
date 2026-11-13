@@ -1,0 +1,22 @@
+# Downloaded solver distributions (large, reproducible via fetch_solvers.sh)
+solvers/downloads/
+solvers/z3-*/
+solvers/cvc5-*/
+
+# GNATprove intermediate files
+benchmarks/*/obj/
+benchmarks_optional/*/obj/
+*.smt2
+*.why
+
+# Raw benchmark output; keep only the published final reports
+results/raw/
+results/work/
+results/runs.jsonl
+results/*-summary.csv
+results/*-report.md
+!results/final-*
+
+# Editor / OS noise
+.DS_Store
+*.swp
