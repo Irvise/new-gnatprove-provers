@@ -1,5 +1,55 @@
 # gnatprove Z3 / CVC5 upgrade benchmarks
 
+## Results at a glance
+
+**Z3 5.4.1 is a clear win on non-linear arithmetic and general control flow;
+CVC5 1.4.2 is essentially at parity on these SPARK VCs.**  The table below is
+the fast suite (level 1, 10 s / 20k steps per VC).  A speedup above 1 means
+the new version was faster; times are end-to-end `gnatprove` wall-clock
+seconds with one solver selected.
+
+| Benchmark | Z3 4.15.4 -> 5.4.1 | CVC5 1.3.2 -> 1.4.2 |
+|---|---:|---:|
+| 01 linear arithmetic | 0.97x (31 -> 31 proved) | 0.96x (28 -> 28) |
+| 02 non-linear arithmetic | **1.85x** (30 -> 30) | 0.96x (30 -> 30) |
+| 03 bit-vectors | 0.98x (22 -> 22) | 0.95x (22 -> 22) |
+| 04 arrays / ghost code | 0.97x (58 -> 58) | 0.97x (58 -> 58) |
+| 05 records / variants | 0.93x (49 -> 49) | 0.98x (49 -> 49) |
+| 06 floating point | 1.02x (19 -> 19) | 0.96x (19 -> 19) |
+| 07 quantifiers | 1.01x (47 -> 47) | 0.98x (47 -> 47) |
+| 08 data structures | 0.99x (29 -> 29) | 0.95x (29 -> 29) |
+| 09 FP arithmetic | 0.93x (35 -> 35) | 0.98x (35 -> 35) |
+| 10 quantified Float arrays | **1.28x** (35 -> 35) | 1.01x (35 -> 35) |
+| 11 memory management | 0.99x (47 -> 47) | 1.00x (47 -> 47) |
+| 12 control flow | **2.19x** (63 -> 63) | 0.96x (63 -> 63) |
+| 13 SPARKlib vectors | 1.00x (86 -> 86) | 0.97x (86 -> 86) |
+| **Aggregate** | **1.16x** (551 -> 551) | **0.97x** (548 -> 548) |
+
+Level 4 (30 s / 100k steps) shows the same picture: **Z3 1.15x** aggregate,
+**CVC5 0.98x**, with identical proved counts.
+
+Key conclusions:
+
+- **Z3 5.4.1 wins** on non-linear arithmetic (~1.85x), control flow (~2.2x),
+  and quantified Float arrays (~1.3x).  It proves all 551 solver checks in
+  this suite.
+- **CVC5 1.4.2 is at parity**.  Both CVC5 versions still fail the three
+  quantified binary-search VCs that Z3 proves (548 vs 551).
+- **Memory management and SPARKlib clients are at parity**; their checks are
+  mostly flow/resource checks and small value proofs.
+- **Floating point is mostly parity**, not a broad speed-up.  A deliberately
+  hard optional Horner case regresses with Z3 5.4.1 (20k step limit where
+  4.15.4 succeeds); it is kept out of the fast default suite.
+- Solver upgrades are not a guaranteed global win: results are
+  benchmark-specific.
+
+Full tables: [`results/final-level1-report.md`](results/final-level1-report.md)
+and [`results/final-level4-report.md`](results/final-level4-report.md)
+(CSV: `results/final-level1-summary.csv`,
+`results/final-level4-summary.csv`).
+
+## What this is
+
 A reproducible benchmark suite for comparing the SMT solver versions bundled
 with GNATprove 16.1 against current upstream Z3 and CVC5 releases.  It covers
 arithmetic, arrays, bit-vectors, records, quantifiers, floating point, memory
@@ -115,38 +165,6 @@ Deep suite:
 Both a timeout and a step limit are used.  The step limit stops "gave up" cases
 quickly and makes results less sensitive to machine load; the timeout is only a
 safety net.  Runs are sequential (no `-j`) so wall-clock times are comparable.
-
-## Current findings (fast suite)
-
-Full tables: `results/final-level1-report.md` and
-`results/final-level4-report.md`.
-
-- **Z3 5.4.1 vs 4.15.4**:
-  - non-linear arithmetic (`02_nonlinear_arith`, about **1.85x** at level 1
-    and **~1.9x** at level 4);
-  - general control flow (`12_control_flow`, about **2.2x**);
-  - quantified Float arrays (`10_fp_quantified`, about **1.28x**);
-  - aggregate over the 13-benchmark suite: **1.16x** at level 1 and **1.15x**
-    at level 4, with the same proved count.
-  - Parity or small regressions on the remaining benchmarks, including memory
-    management and SPARKlib clients.
-- **CVC5 1.4.2 vs 1.3.2**: essentially parity on this suite (aggregate about
-  **0.97-0.98x**, identical proved counts).  CVC5 still fails the three
-  quantified binary-search VCs in `01_linear_arith` that Z3 proves.
-- **Floating point**: the release notes describe correctness/rewriting fixes
-  (SymFPU divider fix, MPFR constant folding, Z3 FP division and FMA fixes),
-  not a general speed-up.  The small scalar FP suite shows parity.  The
-  optional `benchmarks_optional/fp_horner` case shows a Z3 5.4.1 regression:
-  it hits the 20k step limit on a Horner overflow VC where 4.15.4 succeeds.
-- **Memory management**: allocator/ownership/deallocation/leak checks are at
-  parity.  This is expected: most of these are flow/resource checks and small
-  value proofs, not hard search problems.
-- **SPARKlib**: the formal-vector client benchmark is at parity.  It also
-  demonstrates that SPARKlib can be built locally and used without modifying
-  the GNATprove installation.
-- **Interpretation**: solver upgrades are not a guaranteed global win.  The
-  measured differences are benchmark-specific; the repository is set up so a
-  new solver release can be added to `solvers/solvers.json` and re-measured.
 
 ## New benchmark coverage
 
