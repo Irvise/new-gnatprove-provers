@@ -62,13 +62,14 @@ dominated by missing invariants.
 | `06_floating_point` | scalar FP, clamping, scaling | small exact-value checks |
 | `07_quantifiers` | quantified contracts and loop invariants | count/find/sort |
 | `08_data_structures` | records + arrays + `'Old` | bounded stack |
-| `09_fp_arithmetic` | scalar FP arithmetic, division, Horner, constant folding | no loops; exact postconditions |
+| `09_fp_arithmetic` | scalar FP arithmetic, division, constant folding | no loops; exact postconditions |
 | `10_fp_quantified` | quantified Float arrays, element-wise ops | targets Z3 Float32-array fixes and CVC5 MPFR folding |
 
 `benchmarks_optional/bitvector_hard` is a deliberately difficult VC (modular
-add without wrap) that can consume the full timeout on some versions.  It is
-excluded from the default runner and can be used when investigating a specific
-bit-vector difference.
+add without wrap) that can consume the full timeout on some versions.
+`benchmarks_optional/fp_horner` contains a Horner overflow VC that regresses
+with Z3 5.4.1 at a 20k-step limit.  Both are excluded from the default runner
+and can be used when investigating a specific solver difference.
 
 ## Execution configurations
 

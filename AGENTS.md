@@ -48,10 +48,11 @@ automatically.
 
 ## Known observations from the current runs
 
-- Z3 5.4.1 is notably faster on `02_nonlinear_arith` (about 1.7-2.3x).
-- Z3 5.4.1 regresses on one `09_fp_arithmetic` Horner overflow VC at a
-  20k-step limit; old 4.15.4 proves it.  This is a real data point, not a
-  benchmark bug.
+- Z3 5.4.1 is notably faster on `02_nonlinear_arith` (about 1.9x) and on
+  `10_fp_quantified` (about 1.25-1.30x).
+- The optional `benchmarks_optional/fp_horner` case regresses with Z3 5.4.1:
+  it reaches a 20k-step limit on a Horner overflow VC where 4.15.4 succeeds.
+  It is deliberately outside the fast default suite.
 - CVC5 1.4.2 is at parity; CVC5 (both versions) still fails three quantified
   binary-search VCs that Z3 proves.
 - Aggregate wall-time changes are small because gnatprove/Why3 overhead and

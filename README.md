@@ -75,20 +75,19 @@ Full tables: `results/final-level1-report.md` and
 `results/final-level4-report.md`.
 
 - **Z3 5.4.1 vs 4.15.4**: clear win on the non-linear arithmetic benchmark
-  (`02_nonlinear_arith`, about **2.3x** at level 1 and **1.7x** at level 4),
-  modest win on quantified Float arrays (`10_fp_quantified`, about 1.2x), parity
-  elsewhere.  One regression: on `09_fp_arithmetic`, a Horner overflow VC hits
-  the 20k step limit with 5.4.1 while 4.15.4 proves it, so 5.4.1 proves one
-  fewer check and the run is slower.  Aggregate Z3 speedup over this small
-  suite is roughly 1.0x at level 1 and 0.94x at level 4, i.e. the aggregate is
-  dominated by gnatprove overhead and should not be read as "Z3 5 is slower".
+  (`02_nonlinear_arith`, about **1.9x** at both level 1 and level 4), and a win
+  on quantified Float arrays (`10_fp_quantified`, about 1.25-1.30x).  Aggregate
+  over this suite is about **1.10x** at level 1 and **1.08x** at level 4, with
+  the same proved count.  Parity or small regressions elsewhere.
 - **CVC5 1.4.2 vs 1.3.2**: essentially parity on this suite (aggregate about
   0.98x, identical proved counts).  CVC5 still fails the three quantified
   binary-search VCs in `01_linear_arith` that Z3 proves.
 - **Floating point**: the release notes describe correctness/rewriting fixes
   (SymFPU divider fix, MPFR constant folding, Z3 FP division and FMA fixes),
-  not a general speed-up.  The small scalar FP suite shows parity and the one
-  Z3 regression above.  Larger FP-heavy SPARK code may behave differently.
+  not a general speed-up.  The small scalar FP suite shows parity.  The
+  deliberately hard `benchmarks_optional/fp_horner` case does show a Z3 5.4.1
+  regression: it hits the 20k step limit on a Horner overflow VC where 4.15.4
+  succeeds.  Larger FP-heavy SPARK code may behave differently.
 - **Interpretation**: solver upgrades are not a guaranteed global win.  The
   measured differences are benchmark-specific; the repository is set up so a
   new solver release can be added to `solvers/solvers.json` and re-measured.

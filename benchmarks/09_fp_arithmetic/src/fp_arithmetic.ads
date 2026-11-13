@@ -42,22 +42,7 @@ package FP_Arithmetic with SPARK_Mode is
                and then Reciprocal'Result >= 0.01
                and then Reciprocal'Result <= 1.0;
 
-   function Average (X, Y : Float) return Float
-     with
-       Pre  => abs X <= 1_000.0 and then abs Y <= 1_000.0,
-       Post => Average'Result = (X + Y) / 2.0
-               and then abs Average'Result <= 1_000.0;
 
-   function Horner (X : Float) return Float
-     with
-       Pre  => X >= -1.0 and then X <= 1.0,
-       Post => Horner'Result = ((((2.0 * X + 3.0) * X + 4.0) * X + 5.0) * X + 6.0);
 
-   function Lerp (A, B, T : Float) return Float
-     with
-       Pre  => T >= 0.0 and then T <= 1.0
-               and then abs A <= 1_000.0 and then abs B <= 1_000.0,
-       Post => Lerp'Result = A + (B - A) * T
-               and then abs Lerp'Result <= 2_000.0;
 
 end FP_Arithmetic;

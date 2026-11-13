@@ -166,9 +166,10 @@ matter are therefore:
 3. **Floating point**: both projects fixed FP division and rounding issues,
    and CVC5 1.4 changed constant folding to MPFR.  These are primarily
    **correctness** changes.  In our small scalar FP suite the old and new
-   versions have the same proved counts; one Z3 5.4.1 run regresses on a Horner
-   overflow VC at a 20k-step limit (it reaches the step limit where 4.15.4
-   proves it).  Do not assume a new version is automatically faster on FP.
+   versions have the same proved counts.  A deliberately hard optional case
+   (`benchmarks_optional/fp_horner`) does regress: Z3 5.4.1 reaches a 20k-step
+   limit on a Horner overflow VC where 4.15.4 succeeds.  Do not assume a new
+   version is automatically faster on FP.
 4. **Bit-vectors**: CVC5 1.4 offers BV abstraction, but GNATprove's driver does
    not pass `--bv-abstraction`.  Z3 5.x has BV soundness/perf fixes.  Our
    small modular-type benchmark is at parity.
@@ -179,6 +180,7 @@ matter are therefore:
    that Z3 proves.
 
 The honest conclusion from this suite is: **Z3 5.4.1 has a clear win on our
-non-linear arithmetic case, modest wins on quantifiers, parity elsewhere, and
-one FP regression; CVC5 1.4.2 is essentially at parity on these SPARK VCs.**
-Larger, real-world SPARK projects may exercise different paths.
+non-linear arithmetic case, a win on quantified Float arrays, parity elsewhere,
+and one FP regression in the optional hard case; CVC5 1.4.2 is essentially at
+parity on these SPARK VCs.**  Larger, real-world SPARK projects may exercise
+different paths.

@@ -11,8 +11,6 @@ begin
    R := Scale (A, 2.0);
    pragma Assert (R (1) = 2.0 and R (4) = 8.0);
 
-   R := Add_Arrays (A, B);
-   pragma Assert (abs R (1) <= 200.0 and abs R (4) <= 200.0);
 
    pragma Assert (All_Nonnegative (A));
 

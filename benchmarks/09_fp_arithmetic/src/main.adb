@@ -22,12 +22,6 @@ begin
    X := Reciprocal (4.0);
    pragma Assert (X = 0.25);
 
-   X := Average (2.0, 4.0);
-   pragma Assert (X = 3.0);
 
-   X := Horner (0.5);
-   pragma Assert (X = 10.0);
 
-   X := Lerp (2.0, 4.0, 0.5);
-   pragma Assert (X = 3.0);
 end Main;

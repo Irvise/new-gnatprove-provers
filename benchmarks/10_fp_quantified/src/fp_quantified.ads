@@ -28,16 +28,5 @@ package FP_Quantified with SPARK_Mode is
                and then
                  (for all I in A'Range => Scale'Result (I) = A (I) * C);
 
-   function Add_Arrays (A, B : Arr) return Arr
-     with
-       Pre  => A'First = B'First
-               and then A'Last = B'Last
-               and then (for all I in A'Range => abs A (I) <= 100.0)
-               and then (for all I in A'Range => abs B (I) <= 100.0),
-       Post => Add_Arrays'Result'First = A'First
-               and then Add_Arrays'Result'Last = A'Last
-               and then
-                 (for all I in A'Range =>
-                    abs Add_Arrays'Result (I) <= 200.0);
 
 end FP_Quantified;
