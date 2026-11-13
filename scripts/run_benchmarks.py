@@ -203,6 +203,11 @@ def get_gnatprove_version() -> str:
 
 def find_sparklib_root() -> Path | None:
     """Locate include/spark inside the GNATprove installation."""
+    override = os.environ.get("SPARKLIB_ROOT")
+    if override:
+        path = Path(override).expanduser()
+        if path.is_dir():
+            return path.resolve()
     exe = shutil.which("gnatprove")
     if not exe:
         return None
@@ -303,6 +308,13 @@ def main() -> int:
     for bench in benchmarks:
         setup = bench.parent / "setup.sh"
         if setup.is_file():
+            if sparklib_root is None:
+                print(
+                    f"{bench.parent.name}: cannot find SPARKlib sources "
+                    "(set SPARKLIB_ROOT to <gnatprove>/include/spark)",
+                    file=sys.stderr,
+                )
+                return 2
             print(f"setup: {bench.parent.name} ... ", end="", flush=True)
             try:
                 proc = subprocess.run(
