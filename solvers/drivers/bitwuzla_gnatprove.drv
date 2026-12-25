@@ -1,0 +1,76 @@
+(** Why3 driver for Bitwuzla on GNATProve VCs (floating point, BV, arrays, UF) *)
+
+prelude ";; produced by bitwuzla_gnatprove.drv ;;"
+prelude "(set-logic ALL)"
+
+import "bitwuzla_base.gen"
+import "smt-libv2-gnatprove.gen"
+import "smt-libv2-floats.gen"
+import "smt-libv2-floats-gnatprove.gen"
+import "discrimination.gen"
+filename "%f-%t-%g.smt2"
+printer "smtv2"
+
+outofmemory "(error \".*out of memory\")"
+outofmemory "out of memory"
+timeout "interrupted by timeout"
+unknown "^\\(error .*\\)$" "prover error"
+
+theory ieee_float.RoundingMode
+  meta "algebraic:kept" type mode
+end
+
+transformation "counterexamples_dependent_intros"
+import "common-transformations.gen"
+transformation "detect_polymorphism"
+transformation "eliminate_definition_conditionally"
+transformation "eliminate_inductive"
+transformation "eliminate_gnatprove_guard_epsilon"
+transformation "eliminate_epsilon"
+transformation "eliminate_algebraic_if_poly"
+transformation "eliminate_literal"
+transformation "simplify_formula"
+transformation "discriminate_if_poly"
+transformation "encoding_smt_if_poly"
+transformation "eliminate_algebraic"
+transformation "discriminate_if_poly"
+transformation "encoding_smt_if_poly"
+transformation "remove_triggers"
+
+prelude "(define-fun __euclid_mod ((x (_ BitVec 64)) (y (_ BitVec 64))) (_ BitVec 64) (let ((r (bvsrem x y))) (ite (= y (_ bv0 64)) (_ bv0 64) (ite (bvslt r (_ bv0 64)) (ite (bvslt y (_ bv0 64)) (bvsub r y) (bvadd r y)) r))))"
+prelude "(define-fun __euclid_div ((x (_ BitVec 64)) (y (_ BitVec 64))) (_ BitVec 64) (let ((q (bvsdiv x y)) (r (bvsrem x y))) (ite (= y (_ bv0 64)) (_ bv0 64) (ite (bvslt r (_ bv0 64)) (ite (bvslt y (_ bv0 64)) (bvadd q (_ bv1 64)) (bvsub q (_ bv1 64))) q))))"
+
+theory int.Abs
+  syntax function abs "(ite (bvslt %1 (_ bv0 64)) (bvneg %1) %1)"
+  remove allprops
+end
+
+theory int.EuclideanDivision
+  syntax function div "(__euclid_div %1 %2)"
+  syntax function mod "(__euclid_mod %1 %2)"
+  remove allprops
+end
+
+theory int.ComputerDivision
+  syntax function div "(bvsdiv %1 %2)"
+  syntax function mod "(bvsrem %1 %2)"
+  remove allprops
+end
+
+theory int.MinMax
+  remove allprops
+end
+
+theory real.Real
+  remove prop add_div
+  remove prop sub_div
+  remove prop neg_div
+  remove prop assoc_mul_div
+  remove prop assoc_div_mul
+  remove prop assoc_div_div
+  remove prop CompatOrderMult
+end
+
+theory _gnatprove_standard.Array__1
+  remove prop get_proj
+end

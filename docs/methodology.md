@@ -19,9 +19,25 @@
 | `z3-5.4.1` | Z3 | new | 2026-11-11 |
 | `cvc5-1.3.2` | CVC5 | old (bundled with GNATprove 16.1) | 2025-12-12 |
 | `cvc5-1.4.2` | CVC5 | new | 2026-10-08 |
+| `yices-2.8.0` | Yices | alt (local oss-cad-suite) | 2026-12-24 |
+| `cvc4-1.9` | CVC4 | alt (local oss-cad-suite) | 1.9-prerelease |
+| `bitwuzla-0.9.1` | Bitwuzla | alt (local oss-cad-suite, custom driver) | 0.9.1 |
 
 `solvers/fetch_solvers.sh` downloads official release binaries and verifies
-their SHA-256 sums.  `solvers/solvers.json` defines the prover entries.
+their SHA-256 sums.  `solvers/solvers.json` defines the prover entries.  The
+`alt` entries point at `~/bin/oss-cad-suite` and are not downloaded; they are
+intended for local comparisons and appear under "Alternative solvers" in the
+summarizer report.  CVC4's oss-cad-suite build lacks SymFPU and Yices 2.8 has
+no SMT-LIB FP support (upstream supports quantifier-free nonlinear real
+arithmetic via MCSAT/LibPoly, but the oss-cad-suite build lacks MCSAT and
+rejects `QF_NRA`), so they are not FP-prover candidates on this machine.
+Bitwuzla uses the custom driver under `solvers/drivers/`, which maps Why3
+integers to 64-bit bit-vectors and adapts GNATprove's SMT encoding; it proves
+the full scalar FP benchmark VCs (`06_floating_point`, `09_fp_arithmetic`) but
+remains limited on quantified/uninterpreted-sort and bit-vector-conversion
+VCs.  Boolector is not usable through the bundled Why3 drivers.  See
+`docs/alternative-solvers.md` for the detailed capability matrix, results,
+`QF_NRA`/float clarification, and `SPARK.Big_Reals` real-arithmetic experiment.
 
 ## How the alternate binaries are selected
 
@@ -67,12 +83,16 @@ dominated by missing invariants.
 | `11_memory_management` | access types, ownership moves, allocators, deallocation | resource/memory-leak checks |
 | `12_control_flow` | nested loops, exits, early returns, case/elsif | statement-level control flow |
 | `13_sparklib_vectors` | SPARKlib formal vectors client | local SPARKlib build in `setup.sh` |
+| `14_big_reals` | exact real arithmetic mirror of `06` and `09` | `SPARK.Big_Reals` -> Why3 `real.Real`; not IEEE-754 FP |
 
 `13_sparklib_vectors` is special: the runner detects
 `<gnatprove-prefix>/include/spark`, exports `SPARKLIB_ROOT`, and runs the
 benchmark's `setup.sh` once to build a local static archive from the installed
 SPARKlib sources.  GNATprove then sees SPARKlib as externally built, so only
 the client code is analyzed.  No installed file is modified.
+`14_big_reals` also uses `SPARKLIB_ROOT` to reach `SPARK.Big_Reals`, but needs
+no local library build; it maps the scalar `06`/`09` functions to exact
+`real.Real` arithmetic rather than IEEE-754 FP.
 
 `benchmarks_optional/bitvector_hard` is a deliberately difficult VC (modular
 add without wrap) that can consume the full timeout on some versions.

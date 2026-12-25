@@ -1,0 +1,14 @@
+--  Exact real-arithmetic mirror of 06_floating_point and 09_fp_arithmetic.
+--  Uses SPARK.Big_Reals (Why3 real.Real), not IEEE-754 Float.
+
+project Bench_Big_Reals is
+   Spark_Root := external ("SPARKLIB_ROOT");
+   for Source_Dirs use ("src", Spark_Root & "/full", Spark_Root);
+   for Object_Dir use "obj";
+   for Main use ("main.adb");
+   for Create_Missing_Dirs use "True";
+
+   package Compiler is
+      for Switches ("Ada") use ("-gnat2022");
+   end Compiler;
+end Bench_Big_Reals;

@@ -1,5 +1,5 @@
 {
-  "comment": "Solver matrix for the gnatprove Z3/CVC5 benchmark. 'role' is old (shipped with gnatprove 16.1), mid (last 4.x Z3), or new (current upstream).",
+  "comment": "Solver matrix for the gnatprove Z3/CVC5 benchmark. 'role' is old (shipped with gnatprove 16.1), mid (last 4.x Z3), new (current upstream), or alt (locally installed alternative prover; not downloaded by fetch_solvers.sh).",
   "solvers": [
     {
       "id": "z3-4.15.4",
@@ -50,6 +50,36 @@
       "driver": "cvc5_gnatprove",
       "args": ["--prenex-quant=none", "--stats-internal"],
       "steps_prefix": ["--rlimit=%S"]
+    },
+    {
+      "id": "yices-2.8.0",
+      "tool": "yices",
+      "version": "2.8.0",
+      "role": "alt",
+      "executable": "~/bin/oss-cad-suite/bin/yices-smt2",
+      "driver": "yices-smt2",
+      "args": [],
+      "steps_prefix": []
+    },
+    {
+      "id": "cvc4-1.9",
+      "tool": "cvc4",
+      "version": "1.9-prerelease",
+      "role": "alt",
+      "executable": "~/bin/oss-cad-suite/bin/cvc4",
+      "driver": "cvc4_17",
+      "args": ["--stats", "--lang=smt2"],
+      "steps_prefix": ["--rlimit=%S"]
+    },
+    {
+      "id": "bitwuzla-0.9.1",
+      "tool": "bitwuzla",
+      "version": "0.9.1",
+      "role": "alt",
+      "executable": "~/bin/oss-cad-suite/bin/bitwuzla",
+      "driver_path": "solvers/drivers/bitwuzla_gnatprove.drv",
+      "args": [],
+      "steps_prefix": []
     }
   ]
 }

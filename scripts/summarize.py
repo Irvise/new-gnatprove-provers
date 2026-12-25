@@ -231,6 +231,23 @@ def main() -> int:
             f"(delta {new_proved - old_proved:+d})."
         )
 
+    alt_rows = sorted(
+        [r for r in rows if r["role"] not in ("old", "mid", "new")],
+        key=lambda x: (x["benchmark"], x["solver"], x["repeat"]),
+    )
+    if alt_rows:
+        lines.append("\n## Alternative solvers\n")
+        lines.append(
+            "| benchmark | solver | version | proved | unproved | total | wall (s) | solver sum (s) |"
+        )
+        lines.append("|---|---|---|---:|---:|---:|---:|---:|")
+        for r in alt_rows:
+            lines.append(
+                f"| {r['benchmark']} | {r['tool']} | {r['version']} | "
+                f"{r['proved']} | {r['unproved']} | {r['total']} | "
+                f"{r['wall_seconds']:.2f} | {r['solver_seconds_sum']:.2f} |"
+            )
+
     lines.append("\n## Per-run detail\n")
     lines.append(
         "| benchmark | solver | role | proved | unproved | total | wall (s) | solver sum (s) | max steps |"

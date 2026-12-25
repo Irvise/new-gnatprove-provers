@@ -101,11 +101,14 @@ Reports are written to `results/<run-id>-report.md` and
   `<prefix>/include/spark`, sets `SPARKLIB_ROOT`, and runs the benchmark's
   `setup.sh` once to build a local static SPARKlib archive.  No installed file
   is modified.
+- For `14_big_reals`: the same installed `SPARKLIB_ROOT` sources are used for
+  `SPARK.Big_Reals`; no library build is required (the runner sets
+  `SPARKLIB_ROOT` automatically).
 
 ## Layout
 
 ```
-benchmarks/              fast default suite (13 SPARK projects)
+benchmarks/              fast default suite (14 SPARK projects)
   01_linear_arith/       linear arithmetic, arrays, quantified invariants
   02_nonlinear_arith/    multiplication, modulo, non-linear loop arithmetic
   03_bitvectors/         modular types, shifts, masks, popcount
@@ -119,6 +122,7 @@ benchmarks/              fast default suite (13 SPARK projects)
   11_memory_management/  ownership moves, allocators, deallocation, leaks
   12_control_flow/       nested loops, exits, early returns, case/elsif
   13_sparklib_vectors/   SPARKlib formal vectors client + local library build
+  14_big_reals/           exact SPARK.Big_Reals mirror of 06 and 09
 benchmarks_optional/     deliberately hard cases, not run by default
   README.md              how to run them with --optional
   bitvector_hard/        modular add without wrap
@@ -151,6 +155,73 @@ it.  The runner generates a Why3 config with a new prover entry (same
 `z3_gnatprove` / `cvc5_gnatprove` driver and same options as the built-in
 entries) and passes `--why3-conf` plus `--prover=<shortcut>`.  No installed
 file is modified.
+
+## Alternative provers from oss-cad-suite
+
+`solvers/solvers.json` also contains three locally installed alternatives
+(`role: "alt"`, not downloaded by `fetch_solvers.sh`):
+
+- **Yices 2.8.0** (`~/bin/oss-cad-suite/bin/yices-smt2`, driver `yices-smt2`)
+- **CVC4 1.9-prerelease** (`~/bin/oss-cad-suite/bin/cvc4`, driver `cvc4_17`)
+- **Bitwuzla 0.9.1** (`~/bin/oss-cad-suite/bin/bitwuzla`, custom driver
+  `solvers/drivers/bitwuzla_gnatprove.drv`)
+
+The runner expands `~` and environment variables in executable paths.  Select
+them explicitly, for example:
+
+```sh
+./scripts/run_all.sh fast --solvers yices-2.8.0,cvc4-1.9,bitwuzla-0.9.1
+```
+
+**Bitwuzla** has no bundled Why3 driver and no `Int`/`Real` theories, so the
+custom driver provides a GNATProve-compatible SMT-LIB driver:
+
+- `solvers/drivers/bitwuzla_base.gen` maps Why3 `int` to 64-bit signed
+  bit-vectors (including literals, arithmetic, Euclidean division/modulo, and
+  comparisons) because Bitwuzla does not implement integer arithmetic.
+- `solvers/drivers/bitwuzla_gnatprove.drv` imports the FP/bit-vector/array
+  theories, uses GNATprove's transformation pipeline, keeps `RoundingMode`
+  algebraic, eliminates algebraic datatypes, and strips unsupported SMT-LIB
+  `:pattern` triggers.
+
+With this driver Bitwuzla matches Z3/CVC5 on the scalar FP benchmarks:
+`06_floating_point` 19/24 and `09_fp_arithmetic` 35/42 proved, with zero
+unproved checks.  It is weaker elsewhere: the 64-bit BV encoding of integers
+only partially covers the other benchmarks, GNATProve's abstract array element
+types trigger Bitwuzla's "equalities over uninterpreted sorts not yet
+supported" limitation in `10_fp_quantified`, and bit-vector conversion
+functions (`to_uint`/`of_int`) are not yet wired up for `03_bitvectors`.
+
+**Yices** and **CVC4** are not useful floating-point candidates on this
+machine: the oss-cad-suite CVC4 binary was compiled without SymFPU (no FP
+theory), and Yices 2.8 does not support SMT-LIB floating point (its SMT-LIB
+logic is limited to quantifier-free `QF_AUFLIRA`, while GNATprove also emits
+universal axioms).  Yices is strong on quantifier-free nonlinear *real*
+arithmetic (`QF_NRA`, via MCSAT/libpoly), which is why it appears in
+real-arithmetic benchmarks such as FloatLib's SMT-LIB `QF_NRA` suite; those
+benchmarks use `Real` polynomial constraints, not SMT-LIB `Float32`/`fp.*`
+terms.  The oss-cad-suite Yices build is additionally missing MCSAT/LibPoly,
+so it rejects `QF_NRA`; the official Yices 2.8.0 release supports `QF_NRA`
+but still not FP.  Using Yices for IEEE-754 SPARK VCs would require an
+external FP-to-real or FP-to-bitvector encoding layer.
+
+GNATprove has no option to reinterpret Ada `Float` as real arithmetic; Ada
+`Float` always maps to Why3's IEEE-754 theory.  Exact real arithmetic is
+available explicitly through `SPARK.Big_Reals`, which maps to Why3
+`real.Real`.  `14_big_reals` is the committed real-arithmetic mirror of
+`06_floating_point` and `09_fp_arithmetic`; its pure `Real` VCs were fully
+proved by Z3 and CVC4 (168 solver-proved checks plus 11 flow/trivial checks),
+but they are a different mathematical problem (no rounding, overflow, NaN or
+infinity).  See [`docs/alternative-solvers.md`](docs/alternative-solvers.md)
+for all solver findings and reproduction notes.
+
+The other SMT solvers in oss-cad-suite were not added because they are not a
+better/newer fit:
+
+- **Boolector 3.2.4** has no bundled Why3 driver and this build rejects FP
+  SMT-LIB sorts.
+- The oss-cad-suite **CVC5** is 1.0.1-dev (older than the benchmark's 1.3.2)
+  and **Z3** is 4.15.5 (older than the 4.16/5.4.1 entries).
 
 ## Execution configurations
 
@@ -195,6 +266,19 @@ Exercises statement-level control flow with contracts:
 - `if`/`elsif`/`else` plus `case`;
 - quantified loop invariants for prefix properties;
 - Boolean-controlled counting (positive vs negative elements).
+
+### Exact real arithmetic (`14_big_reals`)
+
+- Mirrors the scalar FP functions from `06_floating_point` and
+  `09_fp_arithmetic` using `SPARK.Big_Reals` instead of `Float`.
+- GNATprove translates `Big_Real` to Why3 `real.Real`, so the VCs use exact
+  rational/real arithmetic rather than IEEE-754 `Float32`/`fp.*`.
+- Purpose: measure solver behaviour on the real-arithmetic abstraction
+  (`QF_NRA` style), especially for Yices/Z3/CVC5.  It is deliberately not an
+  IEEE-754 floating-point benchmark: rounding, overflow, NaN and infinity are
+  absent.
+- Requires `SPARKLIB_ROOT` like `13_sparklib_vectors`; the runner sets it
+  automatically from the GNATprove installation.
 
 ### SPARKlib (`13_sparklib_vectors`)
 
